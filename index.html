@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meu Desafio 255</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+        }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg); 
+            color: var(--text);
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .header {
+            background: var(--card);
+            width: 100%; max-width: 500px;
+            padding: 20px; border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky; top: 10px; z-index: 100;
+            margin-bottom: 20px; box-sizing: border-box;
+            text-align: center;
+        }
+        h1 { margin: 0 0 10px 0; font-size: 1.5rem; }
+        .stats { font-size: 1.4rem; font-weight: bold; color: var(--primary); margin-bottom: 10px; }
+        .progress-container { background: #eee; height: 12px; border-radius: 6px; overflow: hidden; }
+        .progress-bar { background: var(--primary); height: 100%; width: 0%; transition: 0.5s; }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 10px; width: 100%; max-width: 500px; 
+            padding-bottom: 100px;
+        }
+        .item { 
+            aspect-ratio: 1/1; background: var(--card);
+            border: 2px solid #ddd; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 1.1rem; transition: 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .item.checked { 
+            background: var(--primary); color: white; border-color: var(--primary);
+            transform: scale(0.95); opacity: 0.8;
+        }
+        .actions { margin-top: 20px; display: flex; gap: 10px; }
+        button { 
+            padding: 10px; border-radius: 8px; border: none; 
+            background: #95a5a6; color: white; font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Desafio 255</h1>
+        <div class="stats">R$ <span id="total">0,00</span></div>
+        <div style="margin-bottom: 8px;">Progresso: <span id="count">0</span>/255</div>
+        <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="actions">
+        <button onclick="exportData()">Salvar Backup</button>
+        <button onclick="importData()">Restaurar Backup</button>
+    </div>
+
+    <script>
+        const gridElement = document.getElementById('grid');
+        const totalElement = document.getElementById('total');
+        const countElement = document.getElementById('count');
+        const progressBar = document.getElementById('progress');
+
+        let checkedItems = JSON.parse(localStorage.getItem('desafio255')) || [];
+
+        function updateDisplay() {
+            let sum = checkedItems.reduce((acc, val) => acc + val, 0);
+            totalElement.innerText = sum.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+            countElement.innerText = checkedItems.length;
+            progressBar.style.width = (checkedItems.length / 255 * 100) + "%";
+        }
+
+        function toggleItem(value, element) {
+            if (checkedItems.includes(value)) {
+                checkedItems = checkedItems.filter(item => item !== value);
+                element.classList.remove('checked');
+            } else {
+                checkedItems.push(value);
+                element.classList.add('checked');
+            }
+            localStorage.setItem('desafio255', JSON.stringify(checkedItems));
+            updateDisplay();
+        }
+
+        for (let i = 1; i <= 255; i++) {
+            const div = document.createElement('div');
+            div.className = 'item' + (checkedItems.includes(i) ? ' checked' : '');
+            div.innerText = i;
+            div.onclick = () => toggleItem(i, div);
+            gridElement.appendChild(div);
+        }
+
+        function exportData() {
+            const data = btoa(JSON.stringify(checkedItems));
+            alert("Copie este código de backup:\n\n" + data);
+            console.log(data);
+        }
+
+        function importData() {
+            const data = prompt("Cole seu código de backup aqui:");
+            if (data) {
+                checkedItems = JSON.parse(atob(data));
+                localStorage.setItem('desafio255', JSON.stringify(checkedItems));
+                location.reload();
+            }
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
